@@ -15,7 +15,7 @@ services:
         generateValue: true
       - key: DATABASE_URL
         fromDatabase:
-          name: food-expiry-database
+          name: food-expiry-database-v2
           property: connectionString
 
 databases:
@@ -23,3 +23,10 @@ databases:
     databaseName: food_expiry
     user: food_expiry_user
     plan: free
+  - name: food-expiry-database-v2
+    databaseName: food_expiry
+    user: food_expiry_user
+    region: oregon
+    postgresMajorVersion: "18"
+    plan: 0.1c-256mb
+    diskSizeGB: 15
