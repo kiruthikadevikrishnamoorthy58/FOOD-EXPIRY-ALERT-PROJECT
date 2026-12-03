@@ -81,7 +81,7 @@ Production requires `DATABASE_URL` to point to PostgreSQL and will not silently 
 
 On the scan page, choose **Start camera** to use a laptop webcam or mobile camera in the browser, then capture a photo. Camera permission and a secure context (HTTPS or localhost) are required. If live camera access is unavailable, choose **Open Camera** to use the device camera picker or select an existing photo. Choose **Scan date and review** to read and verify the detected expiry date before saving it to Inventory. Expiry-labelled dates are prioritized over MFG dates; ambiguous and multiple candidates require selection. If no reliable candidate is found, inspect the detected OCR text, rescan, or enter the printed date manually.
 
-**Free prototype limitations:** the free web service can sleep when idle, and its filesystem is ephemeral. The Blueprint uses a paid PostgreSQL plan with persistent storage for accounts and inventory; check Render's dashboard for current charges and capacity. Render's free Postgres databases expire after 30 days and are for testing only. Back up important data regularly; database storage is finite and can be increased separately.
+**Free prototype limitations:** the free web service can sleep when idle, and its filesystem is ephemeral. The Blueprint uses Render's free PostgreSQL plan (1 GB), which expires after 30 days and is for testing only. Back up or export data before expiration; database storage is finite, and a free database is not suitable for long-term customer accounts or inventory.
 
 For hosted use, set `DATABASE_URL` to a persistent database supplied by your hosting provider. Without persistent database storage, a host restart or redeploy can remove saved accounts, and users may then need to register again.
 

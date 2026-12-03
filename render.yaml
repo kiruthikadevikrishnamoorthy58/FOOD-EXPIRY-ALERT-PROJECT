@@ -28,5 +28,5 @@ databases:
     user: food_expiry_user
     region: oregon
     postgresMajorVersion: "18"
-    plan: 0.1c-256mb
-    diskSizeGB: 15
+    plan: free
+    diskSizeGB: 1
