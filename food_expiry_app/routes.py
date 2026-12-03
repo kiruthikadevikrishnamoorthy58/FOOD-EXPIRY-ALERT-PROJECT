@@ -124,7 +124,7 @@ def dashboard():
 def scan_product():
     if request.method == 'POST':
         uploaded = request.files.get('image')
-        if uploaded and uploaded.filename:
+        if uploaded and uploaded.filename and not request.form.get('manual_date'):
             allowed = {'png', 'jpg', 'jpeg'}
             if '.' not in uploaded.filename or uploaded.filename.rsplit('.', 1)[1].lower() not in allowed:
                 flash('Unsupported image type. Please upload a JPG or PNG file.', 'danger')

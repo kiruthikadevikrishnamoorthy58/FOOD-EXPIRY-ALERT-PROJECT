@@ -45,6 +45,19 @@
                 <button class="btn btn-secondary" type="button" id="capture-photo" hidden>Capture photo</button>
                 <button class="btn btn-secondary" type="button" id="switch-camera" hidden>Switch camera</button>
             </div>
+            <div class="manual-add-area">
+                <button class="btn btn-secondary" type="button" id="manual-add-toggle"
+                    aria-expanded="false" aria-controls="manual-date-panel">Manual add</button>
+                <div class="manual-date-panel" id="manual-date-panel" hidden>
+                    <div class="field">
+                        <label for="manual_date">Expiry date</label>
+                        <input type="date" name="manual_date" id="manual_date" disabled required>
+                    </div>
+                    <button class="btn btn-primary" type="submit" id="manual-date-submit" hidden>
+                        Review manual date <span aria-hidden="true">→</span>
+                    </button>
+                </div>
+            </div>
         </section>
         <div class="upload-drop">
             <span class="upload-icon" aria-hidden="true">📷</span>

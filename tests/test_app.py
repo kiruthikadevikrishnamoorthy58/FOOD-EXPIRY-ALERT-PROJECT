@@ -240,7 +240,9 @@ def test_all_authenticated_pages_render_with_dashboard_data():
             assert b'id="camera-scan-status-text">Camera off' in response.data
             assert b'id="start-camera"' in response.data
             assert b'id="camera-stream"' in response.data
-            assert b'name="manual_date"' not in response.data
+            assert b'id="manual-add-toggle"' in response.data
+            assert b'id="manual-date-panel" hidden' in response.data
+            assert b'name="manual_date" id="manual_date" disabled required' in response.data
 
 
 def test_manual_scan_requires_review_before_saving_and_supports_date_edit():
@@ -256,6 +258,7 @@ def test_manual_scan_requires_review_before_saving_and_supports_date_edit():
         'product_name': 'Yogurt',
         'category': 'Dairy',
         'manual_date': '2030-05-21',
+        'image': (BytesIO(b'photo not needed for manual entry'), 'label.jpg'),
     })
     assert response.status_code == 302
     assert response.location.endswith('/verify-scan')

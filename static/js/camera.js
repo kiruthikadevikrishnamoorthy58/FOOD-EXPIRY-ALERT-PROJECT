@@ -14,6 +14,10 @@
     const startCameraButton = document.getElementById('start-camera');
     const captureButton = document.getElementById('capture-photo');
     const switchCameraButton = document.getElementById('switch-camera');
+    const manualAddToggle = document.getElementById('manual-add-toggle');
+    const manualDatePanel = document.getElementById('manual-date-panel');
+    const manualDateInput = document.getElementById('manual_date');
+    const manualDateSubmit = document.getElementById('manual-date-submit');
     let previewUrl = null;
     let cameraStream = null;
     let facingMode = 'environment';
@@ -23,6 +27,21 @@
         || !processLabel || !processingIndicator || !video || !startCameraButton
         || !captureButton || !switchCameraButton) {
         return;
+    }
+
+    if (manualAddToggle && manualDatePanel && manualDateInput && manualDateSubmit) {
+        manualAddToggle.addEventListener('click', () => {
+            const isOpen = manualAddToggle.getAttribute('aria-expanded') === 'true';
+            manualAddToggle.setAttribute('aria-expanded', String(!isOpen));
+            manualAddToggle.textContent = isOpen ? 'Manual add' : 'Cancel manual add';
+            manualDatePanel.hidden = isOpen;
+            manualDateInput.disabled = isOpen;
+            manualDateSubmit.hidden = isOpen;
+            processButton.hidden = !isOpen;
+            if (!isOpen) {
+                manualDateInput.focus();
+            }
+        });
     }
 
     const setState = (state, label) => {
@@ -145,6 +164,9 @@
     });
 
     form.addEventListener('submit', () => {
+        if (manualDateInput && !manualDateInput.disabled && manualDateInput.value) {
+            return;
+        }
         const hasPhoto = Boolean(fileInput.files?.length);
         if (!hasPhoto) {
             return;
