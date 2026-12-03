@@ -29,4 +29,3 @@ databases:
     region: oregon
     postgresMajorVersion: "18"
     plan: free
-    diskSizeGB: 1
