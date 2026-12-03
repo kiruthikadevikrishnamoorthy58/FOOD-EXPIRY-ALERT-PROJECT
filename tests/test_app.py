@@ -8,7 +8,7 @@ import pytest
 import pytesseract
 from PIL import Image, ImageDraw, ImageFont
 
-from food_expiry_app import can_connect_database, create_app, db, normalize_database_url
+from food_expiry_app import create_app, db, normalize_database_url
 from food_expiry_app.models import Product, User
 from food_expiry_app.utils import (
     OCRProcessingError,
@@ -94,9 +94,13 @@ def test_database_url_uses_psycopg_driver_for_render_postgres():
     assert normalize_database_url('sqlite:///food_expiry.db') == 'sqlite:///food_expiry.db'
 
 
-def test_database_connection_check_accepts_sqlite(tmp_path):
-    database_path = tmp_path / 'health.db'
-    assert can_connect_database(f"sqlite:///{str(database_path).replace('\\', '/')}")
+def test_production_requires_postgres_database(monkeypatch):
+    monkeypatch.setenv('APP_ENV', 'production')
+    monkeypatch.setenv('SECRET_KEY', 'a-test-secret-key-that-is-at-least-32-characters')
+    monkeypatch.delenv('DATABASE_URL', raising=False)
+
+    with pytest.raises(RuntimeError, match='persistent PostgreSQL'):
+        create_app()
 
 
 def test_settings_shows_signup_account_details():
@@ -851,6 +855,7 @@ def test_production_enables_secure_cookies_and_hsts(monkeypatch):
     monkeypatch.setenv('APP_ENV', 'production')
     monkeypatch.setenv('SECRET_KEY', 'a-long-random-production-secret-for-tests')
     monkeypatch.setenv('TRUSTED_PROXY_COUNT', '1')
+    monkeypatch.setenv('DATABASE_URL', 'postgresql://test:test@localhost/test')
     app = create_app({
         'TESTING': True,
         'SQLALCHEMY_DATABASE_URI': 'sqlite://',
