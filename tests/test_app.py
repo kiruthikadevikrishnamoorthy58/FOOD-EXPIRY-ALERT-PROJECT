@@ -8,7 +8,7 @@ import pytest
 import pytesseract
 from PIL import Image, ImageDraw, ImageFont
 
-from food_expiry_app import create_app, db, normalize_database_url
+from food_expiry_app import can_connect_database, create_app, db, normalize_database_url
 from food_expiry_app.models import Product, User
 from food_expiry_app.utils import (
     OCRProcessingError,
@@ -92,6 +92,11 @@ def test_database_url_uses_psycopg_driver_for_render_postgres():
         'postgresql+psycopg://user:pass@host/db'
     )
     assert normalize_database_url('sqlite:///food_expiry.db') == 'sqlite:///food_expiry.db'
+
+
+def test_database_connection_check_accepts_sqlite(tmp_path):
+    database_path = tmp_path / 'health.db'
+    assert can_connect_database(f"sqlite:///{str(database_path).replace('\\', '/')}")
 
 
 def test_settings_shows_signup_account_details():

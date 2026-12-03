@@ -4,6 +4,8 @@ from datetime import date
 
 from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
 from flask_login import login_required, login_user, logout_user, current_user
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.utils import secure_filename
 
 from . import db, login_manager
@@ -397,7 +399,13 @@ def reminders():
 
 @main_bp.route('/health')
 def health_check():
-    return {'status': 'ok'}
+    try:
+        db.session.execute(text('SELECT 1'))
+        db.session.remove()
+        return {'status': 'ok', 'database': 'ok'}
+    except SQLAlchemyError:
+        db.session.remove()
+        return {'status': 'degraded', 'database': 'unavailable'}, 503
 
 
 @main_bp.app_errorhandler(404)

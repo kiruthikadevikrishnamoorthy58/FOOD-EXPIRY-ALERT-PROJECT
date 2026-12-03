@@ -7,7 +7,8 @@ from flask import Flask
 from flask_login import LoginManager
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect
-from sqlalchemy import inspect, text
+from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 load_dotenv()
@@ -27,6 +28,23 @@ def normalize_database_url(database_url):
     return database_url
 
 
+def can_connect_database(database_url):
+    connect_args = (
+        {'connect_timeout': 5}
+        if database_url.startswith(('postgresql://', 'postgresql+psycopg://'))
+        else None
+    )
+    engine = create_engine(database_url, connect_args=connect_args) if connect_args else create_engine(database_url)
+    try:
+        with engine.connect() as connection:
+            connection.execute(text('SELECT 1'))
+        return True
+    except SQLAlchemyError:
+        return False
+    finally:
+        engine.dispose()
+
+
 def create_app(test_config=None):
     app = Flask(
         __name__,
@@ -41,11 +59,22 @@ def create_app(test_config=None):
     if environment == 'production' and len(secret_key) < 32:
         raise RuntimeError('Production SECRET_KEY must contain at least 32 characters.')
 
+    configured_database_url = normalize_database_url(
+        os.getenv('DATABASE_URL', 'sqlite:///food_expiry.db')
+    )
+    database_url = configured_database_url
+    database_fallback_used = False
+    if (
+        environment == 'production'
+        and configured_database_url.startswith(('postgresql+psycopg://', 'postgresql://'))
+        and not can_connect_database(configured_database_url)
+    ):
+        database_url = 'sqlite:///food_expiry.db'
+        database_fallback_used = True
+
     app.config.from_mapping(
         SECRET_KEY=secret_key or secrets.token_urlsafe(32),
-        SQLALCHEMY_DATABASE_URI=normalize_database_url(
-            os.getenv('DATABASE_URL', 'sqlite:///food_expiry.db')
-        ),
+        SQLALCHEMY_DATABASE_URI=database_url,
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
         UPLOAD_FOLDER='data/uploads',
         MAX_CONTENT_LENGTH=12 * 1024 * 1024,
@@ -82,6 +111,13 @@ def create_app(test_config=None):
     db.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)
+
+    if database_fallback_used:
+        app.logger.warning(
+            'The configured PostgreSQL database is unavailable; '
+            'using SQLite fallback storage. Inventory and accounts may be lost '
+            'when the Render web service restarts.'
+        )
 
     from .models import User, Product, AlertSettings
     with app.app_context():
